@@ -1,7 +1,6 @@
-using IShowChat.Data;
+using IShowChat.Application;
 using IShowChat.Hubs;
-using Microsoft.EntityFrameworkCore;
-
+using IShowChat.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,16 +15,9 @@ builder.Services.AddCors(options =>
     });
 });
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString, sqlServerOptionsAction: sqlOptions =>
-    {
-        sqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 5,
-            maxRetryDelay: TimeSpan.FromSeconds(30),
-            errorNumbersToAdd: null);
-    }));
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddSingleton<ConnectionRegistry>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();         
@@ -44,6 +36,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(); 
+
+app.MapGet("/health/ready", async (HttpContext context) =>
+{
+    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+    timeout.CancelAfter(TimeSpan.FromSeconds(25));
+    return await context.RequestServices.IsDatabaseReadyAsync(timeout.Token)
+        ? Results.NoContent()
+        : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+});
 
 app.MapControllers();
 app.MapHub<ChatHub>("/chat");

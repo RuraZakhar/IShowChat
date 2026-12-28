@@ -1,18 +1,12 @@
-using IShowChat.Data;
+using IShowChat.Application;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+
+namespace IShowChat.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class MessagesController : ControllerBase
+public class MessagesController(ChatService chat) : ControllerBase
 {
-    private readonly AppDbContext _context;
-    public MessagesController(AppDbContext context) => _context = context;
-
     [HttpGet]
-    public async Task<IActionResult> GetMessages()
-    {
-        var messages = await _context.ChatMessages.ToListAsync();
-        return Ok(messages);
-    }
+    public async Task<IActionResult> GetMessages() => Ok(await chat.GetAllAsync());
 }
