@@ -1,0 +1,48 @@
+name: IShowChat CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Test and publish API
+        working-directory: backend
+        run: |
+          dotnet test IShowChat.sln -c Release
+          dotnet publish IShowChat/IShowChat.csproj --no-restore -c Release -o "$RUNNER_TEMP/api"
+          (cd "$RUNNER_TEMP/api" && zip -qr "$GITHUB_WORKSPACE/api.zip" .)
+      - name: Lint, test and build UI
+        working-directory: Frontend/chat-ui
+        run: |
+          npm ci
+          npm run lint
+          node --test chatSession.test.js
+          npm run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: release
+          retention-days: 1
+          path: |
+            api.zip
+            Frontend/chat-ui/dist/
+
