@@ -1,6 +1,10 @@
+import type { Chat } from '../hooks/useChat'
 import { useState } from 'react'
 
-export function MessageComposer({ connected, sendMessage, sendTyping }) {
+
+type Props = Pick<Chat, 'sendMessage' | 'sendTyping'> & { connected: boolean }
+
+export function MessageComposer({ connected, sendMessage, sendTyping }: Props) {
   const [msg, setMsg] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(false);

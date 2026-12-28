@@ -1,3 +1,4 @@
+import type { ChatHandlers } from './contracts'
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
 
 const chatUrl = "https://ishowchat-api-zakhar-d0bjfwahcfc6adfs.polandcentral-01.azurewebsites.net/chat";
@@ -14,16 +15,19 @@ export function warmUpChat() {
   return () => controller.abort()
 }
 
-export function buildChatHub(isActive, handlers) {
+export function buildChatHub(isActive: () => boolean, handlers: ChatHandlers) {
   const connection = new HubConnectionBuilder()
     .withUrl(chatUrl)
     .configureLogging(LogLevel.Information)
     .build()
 
-  for (const [event, handler] of Object.entries(handlers)) {
-    connection.on(event, (...args) => {
+  function subscribe<Args extends unknown[]>(event: string, handler: (...args: Args) => void) {
+    connection.on(event, (...args: Args) => {
       if (isActive()) handler(...args)
     })
+  }
+  for (const [event, handler] of Object.entries(handlers)) {
+    subscribe(event, handler)
   }
   return connection
 }

@@ -1,4 +1,8 @@
-export function ConnectionNotice({ session }) {
+import type { Chat } from '../hooks/useChat'
+
+type Props = { session: Chat['session'] }
+
+export function ConnectionNotice({ session }: Props) {
   const { status, attempt, inRoom, retry, leave } = session
   if (!status || status === 'ready') return null
 

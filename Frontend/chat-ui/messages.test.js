@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { messagesReducer } from './src/features/chat/model/messages.js'
+import { messagesReducer } from './src/features/chat/model/messages.ts'
 
 const history = [{ id: 14, userName: 'Alex', message: 'Hi', sentiment: 'positive', timestamp: 123 }]
 

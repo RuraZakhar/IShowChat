@@ -1,4 +1,6 @@
-export function messagesReducer(messages, action) {
+import type { ChatMessage, MessageAction } from './types'
+
+export function messagesReducer(messages: ChatMessage[], action: MessageAction): ChatMessage[] {
   switch (action.type) {
     case 'history':
       return action.history.map(({ id, userName, message, sentiment, timestamp }) => ({
@@ -15,6 +17,6 @@ export function messagesReducer(messages, action) {
     case 'clear':
       return []
     default:
-      throw new Error('Unknown message action: ' + action.type)
+      throw new Error('Unknown message action')
   }
 }

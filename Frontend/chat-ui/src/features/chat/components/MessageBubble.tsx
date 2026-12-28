@@ -1,5 +1,10 @@
-export function MessageBubble({ message: m, currentUser, connected, markAsRead, sendReaction }) {
-  const getSentimentStyles = (m) => {
+import type { ChatMessage } from '../model/types'
+import type { Chat } from '../hooks/useChat'
+
+type Props = Pick<Chat, 'markAsRead' | 'sendReaction'> & { message: ChatMessage; currentUser: string; connected: boolean }
+
+export function MessageBubble({ message: m, currentUser, connected, markAsRead, sendReaction }: Props) {
+  const getSentimentStyles = (m: ChatMessage) => {
     if (m.user === currentUser) return 'bg-blue-600 text-white rounded-tr-none';
 
     switch (m.sentiment) {

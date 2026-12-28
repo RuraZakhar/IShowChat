@@ -4,15 +4,15 @@ import { useSignalR } from './useSignalR'
 
 export function useChat() {
   const { connect, disconnect, invoke, ...status } = useSignalR()
-  const [identity, setIdentity] = useState(null)
+  const [identity, setIdentity] = useState({ user: '', room: '' })
   const [messages, dispatch] = useReducer(messagesReducer, [])
-  const [usersOnline, setUsersOnline] = useState([])
+  const [usersOnline, setUsersOnline] = useState<string[]>([])
   const [typingUser, setTypingUser] = useState('')
-  const typingTimer = useRef(null)
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => () => clearTimeout(typingTimer.current), [])
 
-  function join(user, room) {
+  function join(user: string, room: string) {
     setIdentity({ user, room })
     connect({ UserName: user, Room: room }, {
       receiveHistory: history => dispatch({ type: 'history', history }),
@@ -40,16 +40,18 @@ export function useChat() {
     setTypingUser('')
     setUsersOnline([])
     dispatch({ type: 'clear' })
-    setIdentity(null)
+    setIdentity({ user: '', room: '' })
   }
 
   return {
     session: { ...status, join, leave },
     ...identity,
     messages, usersOnline, typingUser,
-    sendMessage: text => invoke('SendMessage', text),
+    sendMessage: (text: string) => invoke('SendMessage', text),
     sendTyping: () => invoke('SendTypingNotification', identity.room, identity.user),
-    sendReaction: (id, type) => invoke('SendReaction', identity.room, id, type),
-    markAsRead: id => invoke('MessageRead', identity.room, id),
+    sendReaction: (id: string, type: string) => invoke('SendReaction', identity.room, id, type),
+    markAsRead: (id: string) => invoke('MessageRead', identity.room, id),
   }
 }
+
+export type Chat = ReturnType<typeof useChat>

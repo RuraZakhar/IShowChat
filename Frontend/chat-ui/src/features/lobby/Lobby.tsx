@@ -1,6 +1,13 @@
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 
-export const Lobby = ({ joinChat, notice, busy }) => {
+interface LobbyProps {
+  joinChat: (user: string, room: string) => void
+  notice: ReactNode
+  busy: boolean
+}
+
+export const Lobby = ({ joinChat, notice, busy }: LobbyProps) => {
   const [user, setUser] = useState('');
   const [room, setRoom] = useState('');
 

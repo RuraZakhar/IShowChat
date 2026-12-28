@@ -1,8 +1,12 @@
+import type { Chat } from '../hooks/useChat'
 import { useEffect, useRef } from 'react'
 import { MessageBubble } from './MessageBubble'
 
-export function MessageList({ messages, typingUser, currentUser, connected, markAsRead, sendReaction }) {
-  const chatEndRef = useRef(null);
+
+type Props = Pick<Chat, 'messages' | 'typingUser' | 'markAsRead' | 'sendReaction'> & { currentUser: string; connected: boolean }
+
+export function MessageList({ messages, typingUser, currentUser, connected, markAsRead, sendReaction }: Props) {
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });

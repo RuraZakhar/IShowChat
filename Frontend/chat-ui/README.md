@@ -11,17 +11,19 @@ The default Vite address is http://localhost:5173. The app uses the shared Azure
 
 ## Architecture
 
-App.jsx switches between the lobby and the chat room. The feature folders own the following responsibilities.
+The React app uses strict TypeScript. Files with JSX use the .tsx extension. The message types and reducer actions live in features/chat/model/types.ts. SignalR contracts in features/chat/services/contracts.ts must match the C# hub. Type checking does not validate JSON at runtime.
+
+App.tsx switches between the lobby and the chat room. The feature folders own the following responsibilities.
 
 | Module | Responsibility |
 | --- | --- |
-| features/lobby/Lobby.jsx | Name and room inputs |
+| features/lobby/Lobby.tsx | Name and room inputs |
 | features/chat/components | Room layout, participants, message list, bubbles, composer and connection notices |
-| features/chat/hooks/useChat.js | Room identity, online users, typing timeout, chat commands and incoming events |
-| features/chat/hooks/useSignalR.js | React lifecycle, connection state, manual retries and hub invocation |
-| features/chat/services/chatHub.js | Azure URL, warm-up request, SignalR client and listener registration |
-| features/chat/services/chatSession.js | Connection attempts, timeout, backoff and rejoining the room |
-| features/chat/model/messages.js | Pure reducer for history, live messages, reactions and read receipts |
+| features/chat/hooks/useChat.ts | Room identity, online users, typing timeout, chat commands and incoming events |
+| features/chat/hooks/useSignalR.ts | React lifecycle, connection state, manual retries and hub invocation |
+| features/chat/services/chatHub.ts | Azure URL, warm-up request, SignalR client and listener registration |
+| features/chat/services/chatSession.ts | Connection attempts, timeout, backoff and rejoining the room |
+| features/chat/model/messages.ts | Pure reducer for history, live messages, reactions and read receipts |
 
 The composer owns the draft. The room stays mounted while reconnecting. A successful send clears only the submitted draft. Leaving the room stops the session and clears chat state.
 
@@ -29,4 +31,4 @@ Live messages still lack a shared server ID. Cross-client reactions and read rec
 
 ## Checks
 
-Run `npm run lint`, `npm test` and `npm run build`. The tests use Node's test runner and do not need Azure credentials.
+Run `npm run typecheck` to check src without bundling. The build also runs this check before Vite. Run `npm run lint`, `npm test` and `npm run build`. The tests use Node's test runner and do not need Azure credentials.
