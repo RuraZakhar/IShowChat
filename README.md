@@ -5,7 +5,15 @@ The project provides instant messaging, AI-powered sentiment analysis, persisten
 
 ## Application URL
 
-https://blue-bush-06f7b2303-preview.westeurope.7.azurestaticapps.net/
+[Production](https://blue-bush-06f7b2303.7.azurestaticapps.net/) · [Preview](https://blue-bush-06f7b2303-preview.westeurope.7.azurestaticapps.net/)
+
+## Releases
+
+[GitHub Actions](https://github.com/RuraZakhar/IShowChat/actions/workflows/ci.yml) runs backend and frontend tests, lint and builds for pull requests and pushes to main. A successful push to main publishes the tested API and UI to Production. Pull requests never deploy.
+
+To refresh the Preview UI, select Run workflow on main and choose preview. Both sites use the same API and database. Schema migrations are not applied automatically.
+
+Azure trusts the main branch through OIDC. The workflow uses repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID.
 
 ## Features
 
