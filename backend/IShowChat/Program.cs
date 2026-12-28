@@ -37,6 +37,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors(); 
 
+// Liveness must stay independent of the serverless database.
+app.MapGet("/health/live", () => Results.NoContent());
+
 app.MapGet("/health/ready", async (HttpContext context) =>
 {
     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
