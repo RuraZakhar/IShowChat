@@ -1,7 +1,7 @@
 import { setImmediate as flush } from 'node:timers/promises'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createChatSession } from './src/chatSession.js'
+import { createChatSession } from './src/features/chat/services/chatSession.js'
 
 const identity = { UserName: 'test', Room: 'room' }
 

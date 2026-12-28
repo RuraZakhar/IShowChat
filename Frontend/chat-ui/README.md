@@ -1,16 +1,32 @@
-# React + Vite
+# IShowChat frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run these commands from `Frontend/chat-ui` using Node.js 24.
 
-Currently, two official plugins are available:
+```sh
+npm ci
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The default Vite address is http://localhost:5173. The app uses the shared Azure API. Opening the page requests /health/ready and joining a room is visible to other participants.
 
-## React Compiler
+## Architecture
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+App.jsx switches between the lobby and the chat room. The feature folders own the following responsibilities.
 
-## Expanding the ESLint configuration
+| Module | Responsibility |
+| --- | --- |
+| features/lobby/Lobby.jsx | Name and room inputs |
+| features/chat/components | Room layout, participants, message list, bubbles, composer and connection notices |
+| features/chat/hooks/useChat.js | Room identity, online users, typing timeout, chat commands and incoming events |
+| features/chat/hooks/useSignalR.js | React lifecycle, connection state, manual retries and hub invocation |
+| features/chat/services/chatHub.js | Azure URL, warm-up request, SignalR client and listener registration |
+| features/chat/services/chatSession.js | Connection attempts, timeout, backoff and rejoining the room |
+| features/chat/model/messages.js | Pure reducer for history, live messages, reactions and read receipts |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The composer owns the draft. The room stays mounted while reconnecting. A successful send clears only the submitted draft. Leaving the room stops the session and clears chat state.
+
+Live messages still lack a shared server ID. Cross-client reactions and read receipts need an API change to use the persisted message ID.
+
+## Checks
+
+Run `npm run lint`, `npm test` and `npm run build`. The tests use Node's test runner and do not need Azure credentials.
