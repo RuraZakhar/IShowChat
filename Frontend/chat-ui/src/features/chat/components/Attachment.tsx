@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, FileText } from 'lucide-react'
-import { download } from '../services/files'
+import { download, type FileTicket } from '../services/files'
 import type { ChatMessage } from '../model/types'
 
-export function Attachment({ item, ticket }: { item: ChatMessage; ticket: string }) {
+export function Attachment({ item, ticket }: { item: ChatMessage; ticket: FileTicket }) {
   const [preview, setPreview] = useState('')
   const [failed, setFailed] = useState(false)
   const button = useRef<HTMLButtonElement>(null)

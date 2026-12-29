@@ -1,4 +1,6 @@
 using IShowChat.Application;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using IShowChat.Hubs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -7,11 +9,14 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace IShowChat.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/messages")]
 public class MessagesController(ChatService chat, ConnectionRegistry connections, IHubContext<ChatHub, IChatClient> hub) : ControllerBase
 {
     private const int MaxFile = 5 * 1024 * 1024;
-    private UserConnection? Member => connections.FromTicket(Request.Headers["X-Chat-Session"].FirstOrDefault());
+    private UserConnection? Member =>
+        connections.FromTicket(Request.Headers["X-Chat-Session"].FirstOrDefault()) is { } user &&
+        user.AuthorId == User.FindFirstValue(ClaimTypes.NameIdentifier) ? user : null;
 
     [HttpGet]
     public async Task<IActionResult> GetMessages() =>

@@ -15,9 +15,9 @@ export function warmUpChat() {
   return () => controller.abort()
 }
 
-export function buildChatHub(isActive: () => boolean, handlers: ChatHandlers) {
+export function buildChatHub(isActive: () => boolean, handlers: ChatHandlers, token: string) {
   const connection = new HubConnectionBuilder()
-    .withUrl(chatUrl)
+    .withUrl(chatUrl, { accessTokenFactory: () => token })
     .configureLogging(LogLevel.Information)
     .build()
 

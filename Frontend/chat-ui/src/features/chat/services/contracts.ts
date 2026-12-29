@@ -1,13 +1,11 @@
 import type { ChatMessage } from '../model/types'
 
 export interface JoinRequest {
-  UserName: string
   Room: string
-  GuestKey: string
 }
 
 export interface ChatHandlers {
-  sessionReady: (actor: string, ticket: string) => void
+  sessionReady: (actor: string, ticket: string, userName: string) => void
   receiveHistory: (history: ChatMessage[]) => void
   receiveMessage: (user: string, message: string, sentiment: string, timestamp?: string, item?: ChatMessage) => void
   messageDeleted: (id: number) => void

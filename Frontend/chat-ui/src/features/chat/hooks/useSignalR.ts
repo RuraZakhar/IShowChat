@@ -2,7 +2,7 @@ import type { HubConnection } from '@microsoft/signalr'
 import type { ChatCommands, ChatHandlers, JoinRequest } from '../services/contracts'
 import type { ConnectionStatus } from '../model/types'
 import { useEffect, useRef, useState } from 'react'
-import { buildChatHub, warmUpChat } from '../services/chatHub'
+import { buildChatHub } from '../services/chatHub'
 import { createChatSession } from '../services/chatSession'
 
 interface ConnectionState {
@@ -18,16 +18,15 @@ export function useSignalR() {
   const session = useRef<ReturnType<typeof createChatSession> | null>(null)
   const [state, setState] = useState(idle)
 
-  useEffect(warmUpChat, [])
   useEffect(() => () => {
     session.current?.stop()
     session.current = null
   }, [])
 
-  function connect(identity: JoinRequest, handlers: ChatHandlers) {
+  function connect(identity: JoinRequest, token: string, handlers: ChatHandlers) {
     if (session.current) return
     session.current = createChatSession(
-      isActive => buildChatHub(isActive, handlers),
+      isActive => buildChatHub(isActive, handlers, token),
       identity,
       (status, attempt, hub) => setState(previous => ({
         status, attempt, hub,

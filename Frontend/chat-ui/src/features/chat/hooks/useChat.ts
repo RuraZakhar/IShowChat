@@ -4,21 +4,12 @@ import type { ChatMessage, DraftTarget } from '../model/types'
 import { upload } from '../services/files'
 import { useSignalR } from './useSignalR'
 
-function guestKey() {
-  const key = 'ishowchat.guest'
-  try {
-    const saved = localStorage.getItem(key)
-    if (saved) return saved
-    const guest = crypto.randomUUID()
-    localStorage.setItem(key, guest)
-    return guest
-  } catch { return crypto.randomUUID() }
-}
+const emptyAccess = { actor: '', ticket: { session: '', token: '' } }
 
 export function useChat() {
   const { connect, disconnect, invoke, hub, ...status } = useSignalR()
   const [identity, setIdentity] = useState({ user: '', room: '' })
-  const [access, setAccess] = useState({ actor: '', ticket: '' })
+  const [access, setAccess] = useState(emptyAccess)
   const [timeline, dispatch] = useReducer(messagesReducer, emptyTimeline)
   const [usersOnline, setUsersOnline] = useState<string[]>([])
   const [typingUser, setTypingUser] = useState('')
@@ -28,12 +19,13 @@ export function useChat() {
 
   useEffect(() => () => clearTimeout(typingTimer.current), [])
 
-  function join(user: string, room: string) {
+  function join(user: string, room: string, token: string) {
     setIdentity({ user, room })
-    connect({ UserName: user, Room: room, GuestKey: guestKey() }, {
-      sessionReady(actor, ticket) {
+    connect({ Room: room }, token, {
+      sessionReady(actor, ticket, userName) {
+        setIdentity({ user: userName, room })
         dispatch({ type: 'clear' })
-        setAccess({ actor, ticket })
+        setAccess({ actor, ticket: { session: ticket, token } })
       },
       receiveHistory: history => dispatch({ type: 'history', history }),
       receiveMessage(name, message, _sentiment, _time, item) {
@@ -63,7 +55,7 @@ export function useChat() {
     setError('')
     dispatch({ type: 'clear' })
     setIdentity({ user: '', room: '' })
-    setAccess({ actor: '', ticket: '' })
+    setAccess(emptyAccess)
   }
 
   const find = useCallback(async (query: string | null, before = 0) => {

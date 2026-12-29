@@ -115,6 +115,12 @@ svg { flex:none }
 }
 
 .login { position:relative }
+.login p { overflow-wrap:anywhere }
+.login small { display:block; color:var(--muted); margin-top:6px }
+.login [role=alert] { color:#b42318; margin-top:12px; font-size:14px }
+[data-theme=dark] .login [role=alert] { color:#ffaca6 }
+.account-link { display:block; margin:18px auto 0; color:var(--accent,#096cae); font-weight:600; font-size:14px }
+.account-link:hover { text-decoration:underline }
 .login .theme { position:absolute; top:16px; right:16px; background:#edf5fb; color:#287fbc }
 .login .theme:hover { background:#d6edff }
 .message-meta { display:inline-flex; vertical-align:bottom; align-items:center; gap:4px; margin-left:10px; font-size:12px; line-height:18px; color:#667b8a; white-space:nowrap; font-variant-numeric:tabular-nums }

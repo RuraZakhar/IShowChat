@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createChatSession } from './src/features/chat/services/chatSession.ts'
 
-const identity = { UserName: 'test', Room: 'room' }
+const identity = { Room: 'room' }
 
 function setup(t, failures) {
   t.mock.timers.enable({ apis: ['setTimeout'] })

@@ -1,39 +1,38 @@
-using System.Security.Cryptography;
-using System.Text;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using IShowChat.Models;
 using Microsoft.AspNetCore.SignalR;
 using IShowChat.Application;
 
 namespace IShowChat.Hubs;
 
-public record JoinRequest(string UserName, string Room, string? GuestKey);
+public record JoinRequest(string Room);
 
 public interface IChatClient
 {
     Task ReceiveMessage(string userName, string message, string sentiment, DateTime? timestamp = null, ChatMessage? item = null);
     Task MessageDeleted(int id);
     Task MessageChanged(ChatMessage item);
-    Task SessionReady(string authorId, string ticket);
+    Task SessionReady(string authorId, string ticket, string userName);
     Task JoinedRoom(string room);
     Task UserTyping(string userName);
     Task UpdateUserList(IEnumerable<string> users);
     Task ReceiveHistory(IEnumerable<ChatMessage> history);
 }
 
+[Authorize]
 public class ChatHub(ChatService chat, ConnectionRegistry connections) : Hub<IChatClient>
 {
     private UserConnection Member => connections.Find(Context.ConnectionId) ?? throw new HubException("Join a room first");
 
     public async Task JoinRoom(JoinRequest request)
     {
-        var name = request.UserName.Trim();
-        var room = request.Room.Trim();
-        if (name.Length is 0 or > 80 || room.Length is 0 or > 120) throw new HubException("Invalid name or room");
-        // Only the browser holds the random guest key. The public author ID cannot be replayed as a key.
-        var key = Guid.TryParse(request.GuestKey, out var guest) ? guest : Guid.NewGuid();
-        var authorId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{key:N}:{room.Length}:{room}:{name}")));
+        var name = Context.User?.Identity?.Name ?? throw new HubException("Sign in first");
+        var authorId = Context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new HubException("Sign in first");
+        var room = request.Room?.Trim();
+        if (room is null or { Length: 0 or > 120 }) throw new HubException("Invalid room");
         var ticket = connections.Join(Context.ConnectionId, new(name, room, authorId));
-        await Clients.Caller.SessionReady(authorId, ticket);
+        await Clients.Caller.SessionReady(authorId, ticket, name);
         await Groups.AddToGroupAsync(Context.ConnectionId, room);
         await Clients.Caller.ReceiveHistory(await chat.GetHistoryAsync(room));
         await Clients.Group(room).ReceiveMessage("System", $"{name} joined the group", "neutral");

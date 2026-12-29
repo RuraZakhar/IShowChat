@@ -1,34 +1,29 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowRight, Hash, LoaderCircle, UserRound } from 'lucide-react'
+import { ArrowRight, Hash, LoaderCircle } from 'lucide-react'
 
 interface LobbyProps {
-  joinChat: (user: string, room: string) => void
+  joinChat: (room: string) => void
+  user: string
+  logout: () => void
   themeToggle: ReactNode
   notice: ReactNode
   busy: boolean
 }
 
-export function Lobby({ joinChat, notice, busy, themeToggle }: LobbyProps) {
-  const [user, setUser] = useState('')
+export function Lobby({ user, logout, joinChat, notice, busy, themeToggle }: LobbyProps) {
   const [room, setRoom] = useState('')
-  const valid = user.trim() && room.trim()
+  const valid = room.trim()
 
   return (
     <main className="lobby">
       <form className="login" onSubmit={event => {
         event.preventDefault()
-        if (!busy && valid) joinChat(user.trim(), room.trim())
+        if (!busy && valid) joinChat(room.trim())
       }}>
         {themeToggle}
         <img src="/favicon.svg" alt="" width="86" height="86" />
         <h1>IShowChat</h1>
-        <p>Enter your name and a room to start chatting.</p>
-        <label>Your name
-          <span className="field"><UserRound />
-            <input disabled={busy} maxLength={80} placeholder="Display name" autoComplete="nickname"
-              value={user} onChange={e => setUser(e.target.value)} required />
-          </span>
-        </label>
+        <p>Signed in as <strong>{user}</strong></p>
         <label>Room
           <span className="field"><Hash />
             <input disabled={busy} maxLength={120} placeholder="Room name"
@@ -39,6 +34,7 @@ export function Lobby({ joinChat, notice, busy, themeToggle }: LobbyProps) {
           {busy ? <>Connecting <LoaderCircle className="animate-spin" /></> : <>Join room <ArrowRight /></>}
         </button>
         {notice}
+        <button type="button" className="account-link" onClick={logout}>Sign out</button>
       </form>
     </main>
   )
