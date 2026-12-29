@@ -131,7 +131,7 @@ svg { flex:none }
   background:linear-gradient(130deg,#080b10,#101e29 55%,#06090e);
   color:#f3f7fb;
   .wallpaper { color:#688fa9; opacity:.15 }
-  .people,.room,.login { background:var(--panel) }
+  .people,.people header,.room,.login { background:var(--panel) }
   .login { box-shadow:0 12px 50px #0006; border:1px solid var(--border) }
   .login .theme,.people h2 span,.reactions span { background:#22394c; color:var(--accent) }
   .join:disabled { background:#285479; color:#c5d9ea }
