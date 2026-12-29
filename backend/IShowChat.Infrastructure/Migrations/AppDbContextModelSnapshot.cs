@@ -30,9 +30,46 @@ namespace IShowChat.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AuthorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Edited")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FileSize")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Quote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QuoteUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReactionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReplyToId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.Property<string>("Room")
                         .IsRequired()
@@ -51,6 +88,34 @@ namespace IShowChat.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("IShowChat.Models.MessageFile", b =>
+                {
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.HasKey("MessageId");
+
+                    b.ToTable("MessageFile");
+                });
+
+            modelBuilder.Entity("IShowChat.Models.MessageFile", b =>
+                {
+                    b.HasOne("IShowChat.Models.ChatMessage", null)
+                        .WithOne("File")
+                        .HasForeignKey("IShowChat.Models.MessageFile", "MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IShowChat.Models.ChatMessage", b =>
+                {
+                    b.Navigation("File");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,31 +1,34 @@
-export interface HistoryItem {
-  id: number
-  userName: string
-  message: string
-  sentiment: string | null
-  timestamp: string
-}
-
 export interface Reaction {
+  actor: string
   type: string
   user: string
 }
 
 export interface ChatMessage {
-  id: string
-  user: string
+  id: number
+  authorId: string | null
+  userName: string
   message: string
   sentiment: string | null
   timestamp?: string
   reactions: Reaction[]
   isRead: boolean
+  edited: boolean
+  isPinned: boolean
+  revision: number
+  replyToId?: number
+  quote?: string
+  quoteUser?: string
+  fileName?: string
+  fileSize?: number
+  imageType?: string
 }
 
+export type DraftTarget = { kind: 'reply' | 'edit'; item: ChatMessage }
 export type MessageAction =
-  | { type: 'history'; history: HistoryItem[] }
-  | { type: 'received'; message: Omit<ChatMessage, 'isRead' | 'reactions'> }
-  | { type: 'reaction'; id: string; reaction: Reaction }
-  | { type: 'read'; id: string }
+  | { type: 'history'; history: ChatMessage[] }
+  | { type: 'received' | 'changed'; item: ChatMessage }
+  | { type: 'cache'; items: ChatMessage[] }
   | { type: 'clear' }
 
 export type ConnectionStatus = '' | 'connecting' | 'joining' | 'ready' | 'retrying' | 'failed'

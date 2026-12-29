@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.RateLimiting;
 using IShowChat.Application;
 using IShowChat.Hubs;
 using IShowChat.Infrastructure;
@@ -8,7 +9,7 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:5173") 
+        policy.WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -20,12 +21,21 @@ builder.Services.AddScoped<ChatService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();         
+builder.Services.AddSwaggerGen();
 
 var signalRConnectionString = builder.Configuration["Azure:SignalR:ConnectionString"];
 builder.Services.AddSignalR().AddAzureSignalR(signalRConnectionString);
 
 builder.Services.AddControllers();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = 429;
+    options.AddFixedWindowLimiter("uploads", limiter =>
+    {
+        limiter.PermitLimit = 20;
+        limiter.Window = TimeSpan.FromMinutes(1);
+    });
+});
 
 var app = builder.Build();
 
@@ -35,7 +45,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors(); 
+app.UseCors();
+app.UseRateLimiter();
 
 // Liveness must stay independent of the serverless database.
 app.MapGet("/health/live", () => Results.NoContent());

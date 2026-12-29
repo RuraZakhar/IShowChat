@@ -27,7 +27,9 @@ App.tsx switches between the lobby and the chat room. The feature folders own th
 
 The composer owns the draft. The room stays mounted while reconnecting. A successful send clears only the submitted draft. Leaving the room stops the session and clears chat state.
 
-Live messages still lack a shared server ID. Cross-client reactions and read receipts need an API change to use the persisted message ID.
+SignalR uses persisted message IDs and revision numbers. A guest identity belongs to this browser, display name and room. The first visible read by another guest sets the read receipt. Replies retain the quoted text as it was sent. Search pages contain up to 50 results.
+
+Attachments use the session ticket from SignalR. The browser sends that ticket in the X-Chat-Session header for upload and download. Never put it in a URL. The upload limit is 5 MiB per file. Rooms are open to anyone who knows their name.
 
 ## Checks
 

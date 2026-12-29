@@ -1,7 +1,7 @@
 import type { ChatHandlers } from './contracts'
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
 
-const chatUrl = "https://ishowchat-api-zakhar-d0bjfwahcfc6adfs.polandcentral-01.azurewebsites.net/chat";
+export const chatUrl = import.meta.env.VITE_CHAT_URL || "https://ishowchat-api-zakhar-d0bjfwahcfc6adfs.polandcentral-01.azurewebsites.net/chat";
 
 export function warmUpChat() {
   const controller = new AbortController()

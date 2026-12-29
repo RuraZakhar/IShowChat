@@ -56,5 +56,5 @@ export function useSignalR() {
   }
 
   const { status, attempt, inRoom } = state
-  return { status, attempt, inRoom, connect, disconnect, invoke, retry: () => session.current?.start() }
+  return { hub: state.hub, status, attempt, inRoom, connect, disconnect, invoke, retry: () => session.current?.start() }
 }

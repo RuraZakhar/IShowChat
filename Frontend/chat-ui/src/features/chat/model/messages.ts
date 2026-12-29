@@ -1,22 +1,21 @@
 import type { ChatMessage, MessageAction } from './types'
 
-export function messagesReducer(messages: ChatMessage[], action: MessageAction): ChatMessage[] {
-  switch (action.type) {
-    case 'history':
-      return action.history.map(({ id, userName, message, sentiment, timestamp }) => ({
-        id: String(id), user: userName, message, sentiment, timestamp, reactions: [], isRead: true,
-      }))
-    case 'received':
-      return [...messages, { ...action.message, reactions: [], isRead: false }]
-    case 'reaction':
-      return messages.map(item => item.id === String(action.id)
-        ? { ...item, reactions: [...item.reactions, action.reaction] }
-        : item)
-    case 'read':
-      return messages.map(item => item.id === String(action.id) ? { ...item, isRead: true } : item)
-    case 'clear':
-      return []
-    default:
-      throw new Error('Unknown message action')
+type Timeline = { order: number[]; items: Record<number, ChatMessage> }
+export const emptyTimeline: Timeline = { order: [], items: {} }
+
+export function messagesReducer(state: Timeline, action: MessageAction): Timeline {
+  if (action.type === 'clear') return emptyTimeline
+  if (action.type === 'history') {
+    // Retain events delivered between joining the group and receiving the SQL snapshot.
+    const ids = new Set(action.history.map(m => m.id))
+    const order = [...ids, ...state.order.filter(id => !ids.has(id))]
+    return messagesReducer({ ...state, order }, { type: 'cache', items: action.history })
   }
+  const items = { ...state.items }
+  for (const item of action.type === 'cache' ? action.items : [action.item]) {
+    if (!items[item.id] || item.revision >= items[item.id].revision) items[item.id] = item
+  }
+  const order = action.type === 'received' && !state.order.includes(action.item.id)
+    ? [...state.order, action.item.id] : state.order
+  return { items, order }
 }

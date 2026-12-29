@@ -6,5 +6,7 @@ public interface IMessageStore
 {
     Task AddAsync(ChatMessage message);
     Task<IReadOnlyList<ChatMessage>> GetHistoryAsync(string room, int limit);
-    Task<IReadOnlyList<ChatMessage>> GetAllAsync();
+    Task<IReadOnlyList<ChatMessage>> FindAsync(string room, string? query, int before);
+    Task<ChatMessage?> GetAsync(string room, int id, bool includeFile = false);
+    Task<ChatMessage?> ChangeAsync(string room, int id, Func<ChatMessage, bool> apply);
 }

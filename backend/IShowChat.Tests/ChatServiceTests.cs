@@ -38,6 +38,52 @@ public class ChatServiceTests
         Assert.That(store.Saved, Is.Null);
     }
 
+    [Test]
+    public async Task SameDisplayNameDoesNotGrantEditOrSelfRead()
+    {
+        var service = new ChatService(new Store(), new Analyzer());
+        var owner = new UserConnection("Alex", "project", "a");
+        var other = owner with { AuthorId = "b" };
+        var item = await service.SendAsync(owner, "Hello");
+        Assert.That(await service.EditAsync(other, item.Id, "Hello"), Is.Null);
+        Assert.That(await service.MarkReadAsync(owner, item.Id), Is.Null);
+        Assert.That(await service.MarkReadAsync(other, item.Id), Is.Not.Null);
+        Assert.That(await service.MarkReadAsync(other, item.Id), Is.Null);
+        Assert.That((await service.EditAsync(owner, item.Id, "Hello"))!.Edited, Is.True);
+    }
+
+    [Test]
+    public async Task ReactionsReplaceAndToggleIndependently()
+    {
+        var service = new ChatService(new Store(), new Analyzer());
+        var one = new UserConnection("Alex", "team", "a");
+        var two = one with { AuthorId = "b" };
+        var m = await service.SendAsync(one, "Hello");
+        await service.ReactAsync(one, m.Id, "👍");
+        await service.ReactAsync(two, m.Id, "👍");
+        await service.ReactAsync(one, m.Id, "🔥");
+        Assert.That(m.Reactions.Count, Is.EqualTo(2));
+        await service.ReactAsync(two, m.Id, "👍");
+        Assert.That(m.Reactions.Single().Type, Is.EqualTo("🔥"));
+        Assert.That(await service.ReactAsync(one, m.Id, "invalid"), Is.Null);
+    }
+
+    [Test]
+    public async Task RoomBoundariesApplyToRepliesFilesAndUpdates()
+    {
+        var service = new ChatService(new Store(), new Analyzer());
+        var user = new UserConnection("Alex", "one", "a");
+        var other = user with { Room = "two" };
+        var file = await service.SendAsync(user, "", null, new("notes.txt", [42], null));
+        Assert.That(await service.FileAsync(other.Room, file.Id), Is.Null);
+        Assert.That(await service.ReactAsync(other, file.Id, "👍"), Is.Null);
+        Assert.That(await service.PinAsync(other.Room, file.Id, true), Is.Null);
+        Assert.ThrowsAsync<ArgumentException>(() => service.SendAsync(other, "Hello", file.Id));
+        var reply = await service.SendAsync(user, "Hello", file.Id);
+        Assert.That(reply.Quote, Is.EqualTo("notes.txt"));
+        Assert.That(reply.QuoteUser, Is.EqualTo(user.UserName));
+    }
+
     private sealed class Analyzer : ISentimentAnalyzer
     {
         public Task<string> AnalyzeAsync(string text) => text switch
@@ -54,6 +100,7 @@ public class ChatServiceTests
 
         public Task AddAsync(ChatMessage message)
         {
+            message.Id = (Saved?.Id ?? 0) + 1;
             Saved = message;
             return Task.CompletedTask;
         }
@@ -64,6 +111,16 @@ public class ChatServiceTests
             return Task.FromResult<IReadOnlyList<ChatMessage>>([]);
         }
 
-        public Task<IReadOnlyList<ChatMessage>> GetAllAsync() => throw new NotSupportedException();
+        public Task<ChatMessage?> GetAsync(string room, int id, bool includeFile = false) =>
+            Task.FromResult(Saved?.Room == room && Saved.Id == id ? Saved : null);
+
+        public async Task<ChatMessage?> ChangeAsync(string room, int id, Func<ChatMessage, bool> apply)
+        {
+            var item = await GetAsync(room, id);
+            return item != null && apply(item) ? item : null;
+        }
+
+        public Task<IReadOnlyList<ChatMessage>> FindAsync(string room, string? query, int before) =>
+            throw new NotSupportedException();
     }
 }

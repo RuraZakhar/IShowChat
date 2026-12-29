@@ -25,13 +25,13 @@ export function Lobby({ joinChat, notice, busy, themeToggle }: LobbyProps) {
         <p>Enter your name and a room to start chatting.</p>
         <label>Your name
           <span className="field"><UserRound />
-            <input disabled={busy} placeholder="Display name" autoComplete="nickname"
+            <input disabled={busy} maxLength={80} placeholder="Display name" autoComplete="nickname"
               value={user} onChange={e => setUser(e.target.value)} required />
           </span>
         </label>
         <label>Room
           <span className="field"><Hash />
-            <input disabled={busy} placeholder="Room name"
+            <input disabled={busy} maxLength={120} placeholder="Room name"
               value={room} onChange={e => setRoom(e.target.value)} required />
           </span>
         </label>

@@ -153,3 +153,37 @@ svg { flex:none }
   .leave:hover,.composer p { background:#4c2532; color:#ffbcca }
   [role=status] { background:#493717; color:#ffdf9a }
 }
+
+.room-bar,.actions {
+  background:var(--panel,white); color:inherit; border-top:1px solid var(--border);
+}
+.room-bar { min-height:48px; display:flex; gap:10px; align-items:center; padding:4px 16px; font-size:14px; min-width:0 }
+.room-bar span,.room-bar b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left }
+.room-bar span { flex:1 }
+.room-bar svg,.room-bar b,blockquote b { color:var(--accent,#1583ce); flex:none }
+.composer .room-bar { max-width:790px; margin:0 auto 6px; border-radius:16px; padding-right:4px }
+.bubble blockquote { border-left:3px solid var(--accent,#219fe0); padding:5px 10px; margin:2px 0 7px; font-size:14px; background:#3c99c71a; border-radius:6px }
+.bubble blockquote b { display:block }
+.bubble .attachment { display:block; max-width:100%; text-align:left; margin-block:4px }
+.attachment img,.photo-placeholder { width:260px; max-width:100%; height:180px; object-fit:contain; border-radius:12px; background:#71849524 }
+.attachment>span { display:flex; gap:6px; align-items:center; font-size:13px; padding:6px 0 }
+.attachment svg { margin:0; color:var(--accent,#1474ae) }
+.attachment small { color:#db6161 }
+.actions { position:fixed; max-height:90dvh; overflow:auto; z-index:5; width:232px; border-radius:16px; padding:6px; box-shadow:0 5px 30px #10283c40 }
+.actions div { display:flex; justify-content:space-evenly; font-size:20px; border-bottom:1px solid var(--border); margin-bottom:4px }
+.actions button { padding:7px 4px; border-radius:10px }
+.actions>button { width:100%; display:flex; align-items:center; gap:10px; padding:8px 12px; font-size:15px }
+.actions svg { width:18px }
+.actions button:hover,.reactions button:hover { background:#489ee933 }
+.reactions button { border:1px solid transparent; border-radius:18px; font-size:13px; background:#358ad325; padding:2px 8px }
+.reactions button[aria-pressed=true] { border-color:var(--accent,#268ed4) }
+.react-menu:has(.actions) { z-index:4 }
+.line .react-trigger { opacity:.8 }
+@media (max-width:480px) {
+  .room .icon,.entry .icon { width:36px; flex:none }
+  .room-icon { display:none }
+  .room h1 { font-size:16px }
+  .entry { padding-right:8px; gap:0 }
+  .room-bar { padding:4px 8px }
+  .bubble { max-width:calc(100% - 78px) }
+}

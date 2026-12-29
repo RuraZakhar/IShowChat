@@ -19,7 +19,7 @@ export function OnlineUsers({ usersOnline, currentUser, onClose, connected }: Pr
         {members.map((name, i) => (
           <li key={i}>
             <Avatar name={name} />
-            <div><strong>{name}{name === currentUser && <small> (you)</small>}</strong>
+            <div><strong>{name}{name === currentUser && usersOnline.indexOf(name) === usersOnline.lastIndexOf(name) && <small> (you)</small>}</strong>
               <span>{connected ? 'online' : 'last seen in room'}</span>
             </div>
           </li>
