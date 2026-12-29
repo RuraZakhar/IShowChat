@@ -73,7 +73,8 @@ User experience features include:
 
 ### Database
 
-- Azure SQL Database
+- PostgreSQL on Neon (Frankfurt)
+- Entity Framework Core migrations
 
 ### Frontend
 
@@ -101,7 +102,7 @@ Sensitive data is not committed to GitHub.
 
 ## Hosting Note
 
-The API runs on Azure App Service F1. [GitHub Actions](https://github.com/RuraZakhar/IShowChat/actions/workflows/api-live.yml) checks `GET /health/live` every ten minutes and records the response time. This endpoint returns HTTP 204 without querying SQL. Scheduled checks can be delayed, so the API may still need a cold start.
+The API runs on Azure App Service F1. [GitHub Actions](https://github.com/RuraZakhar/IShowChat/actions/workflows/api-live.yml) checks `GET /health/live` every ten minutes and records the response time. This endpoint returns HTTP 204 without querying the database. Scheduled checks can be delayed, so the API may still need a cold start.
 
 Opening the site calls `GET /health/ready` to start the database connection. Joining a room loads its latest 50 messages. The client retries failed connections and rejoins after transport loss. If retries run out, select **Try again**.
 

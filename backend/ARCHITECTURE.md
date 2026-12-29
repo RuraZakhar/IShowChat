@@ -34,6 +34,9 @@ The existing React client uses the deployed SignalR endpoint. Running the backen
 
 ## PostgreSQL
 
+Production has used Neon PostgreSQL since 29 December 2026. The previous Azure SQL
+database is kept as a backup and no longer receives new data.
+
 With no `DatabaseProvider` setting, the API uses the existing SQL Server connection.
 For PostgreSQL, set `DatabaseProvider=PostgreSQL` and `ConnectionStrings__Postgres` to an
 Npgsql connection string. Use `SSL Mode=VerifyFull` for remote connections and keep
@@ -52,6 +55,8 @@ hashes, and rolls back. It requires snapshot isolation on the SQL Server source.
 The tool loads one table at a time into memory and is intended for small datasets.
 Deploy the dual-provider build first. Stop all writers, run the same command with
 `--commit`, then `--verify`, and switch the API settings before restarting it.
+The tool reads the migration history, so run it with the PostgreSQL owner role. The
+API role has access only to the data tables.
 If validation fails before writes resume, keep SQL Server active. After new writes
 on PostgreSQL, reconcile changes before switching back.
 
