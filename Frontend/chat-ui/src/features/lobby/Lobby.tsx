@@ -3,11 +3,12 @@ import { ArrowRight, Hash, LoaderCircle, UserRound } from 'lucide-react'
 
 interface LobbyProps {
   joinChat: (user: string, room: string) => void
+  themeToggle: ReactNode
   notice: ReactNode
   busy: boolean
 }
 
-export function Lobby({ joinChat, notice, busy }: LobbyProps) {
+export function Lobby({ joinChat, notice, busy, themeToggle }: LobbyProps) {
   const [user, setUser] = useState('')
   const [room, setRoom] = useState('')
   const valid = user.trim() && room.trim()
@@ -18,6 +19,7 @@ export function Lobby({ joinChat, notice, busy }: LobbyProps) {
         event.preventDefault()
         if (!busy && valid) joinChat(user.trim(), room.trim())
       }}>
+        {themeToggle}
         <img src="/favicon.svg" alt="" width="86" height="86" />
         <h1>IShowChat</h1>
         <p>Enter your name and a room to start chatting.</p>

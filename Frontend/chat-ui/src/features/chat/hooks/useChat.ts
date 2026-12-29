@@ -16,9 +16,10 @@ export function useChat() {
     setIdentity({ user, room })
     connect({ UserName: user, Room: room }, {
       receiveHistory: history => dispatch({ type: 'history', history }),
-      receiveMessage(user, message, sentiment) {
+      receiveMessage(user, message, sentiment, timestamp) {
         // The current SignalR event does not include a database ID.
-        dispatch({ type: 'received', message: { id: crypto.randomUUID(), user, message, sentiment } })
+        const sentAt = timestamp ?? (user === 'System' ? undefined : new Date().toISOString())
+        dispatch({ type: 'received', message: { id: crypto.randomUUID(), user, message, sentiment, timestamp: sentAt } })
       },
       receiveReaction(id, type, user) {
         dispatch({ type: 'reaction', id, reaction: { type, user } })

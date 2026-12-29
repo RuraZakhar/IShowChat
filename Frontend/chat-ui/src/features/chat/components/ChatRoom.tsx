@@ -5,11 +5,11 @@ import { OnlineUsers } from './OnlineUsers'
 import { MessageList } from './MessageList'
 import { MessageComposer } from './MessageComposer'
 
-type Props = Omit<Chat, 'session'> & { notice: ReactNode; connected: boolean; onLeave: () => void }
+type Props = Omit<Chat, 'session'> & { themeToggle: ReactNode; notice: ReactNode; connected: boolean; onLeave: () => void }
 
 export function ChatRoom({
   room, user: currentUser, usersOnline, messages, typingUser,
-  notice, connected, onLeave, sendMessage, sendTyping, sendReaction, markAsRead,
+  themeToggle, notice, connected, onLeave, sendMessage, sendTyping, sendReaction, markAsRead,
 }: Props) {
   const [open, setOpen] = useState(false)
   return (
@@ -24,6 +24,7 @@ export function ChatRoom({
           <div><h1>{room}</h1>
             <p>{connected ? usersOnline.length + ' online' : 'Disconnected'}</p>
           </div>
+          {themeToggle}
           <button className="icon mobile" aria-label="Show members" aria-expanded={open} onClick={() => setOpen(true)}><UsersRound /></button>
           <button className="icon leave" aria-label="Leave room" title="Leave room" onClick={onLeave}><LogOut /></button>
         </header>

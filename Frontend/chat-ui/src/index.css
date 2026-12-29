@@ -113,3 +113,43 @@ svg { flex:none }
   .send,.entry { height:48px }
   .send { width:48px }
 }
+
+.login { position:relative }
+.login .theme { position:absolute; top:16px; right:16px; background:#edf5fb; color:#287fbc }
+.login .theme:hover { background:#d6edff }
+.message-meta { display:inline-flex; vertical-align:bottom; align-items:center; gap:4px; margin-left:10px; font-size:12px; line-height:18px; color:#667b8a; white-space:nowrap; font-variant-numeric:tabular-nums }
+.mine .message-meta { color:#31764d }
+.message-meta svg { color:inherit; margin:0; width:17px }
+.app[data-theme=dark] {
+  color-scheme:dark;
+  --muted:#a1adbd;
+  --border:#27303b;
+  --blue:#268ed4;
+  --panel:#14191f;
+  --raised:#202934;
+  --accent:#68bffd;
+  background:linear-gradient(130deg,#080b10,#101e29 55%,#06090e);
+  color:#f3f7fb;
+  .wallpaper { color:#688fa9; opacity:.15 }
+  .people,.room,.login { background:var(--panel) }
+  .login { box-shadow:0 12px 50px #0006; border:1px solid var(--border) }
+  .login .theme,.people h2 span,.reactions span { background:#22394c; color:var(--accent) }
+  .join:disabled { background:#285479; color:#c5d9ea }
+  .field { background:#10151a; border-color:#364451 }
+  .field:focus-within,.filter:focus-within { border-color:var(--accent) }
+  input { color:#f4f8fb }
+  input::placeholder,.icon,.field,.filter { color:var(--muted) }
+  .filter,.bubble,.entry,.react-trigger,.choices,.emojis,.send:disabled { background:var(--raised) }
+  .send:disabled,.react-trigger { color:var(--muted) }
+  .mine .bubble { background:#194e74 }
+  .message-meta { color:#adbdcd }
+  .mine .message-meta { color:#b0dcff }
+  .people div span,.room p,.bubble strong { color:var(--accent) }
+  .people footer div span { color:var(--muted) }
+  .bubble[data-tone=positive] strong { color:#6ce1ba }
+  .bubble[data-tone=negative] strong { color:#ff9ca6 }
+  .system { background:#283b4bc9 }
+  .icon:hover,.react-trigger:hover,.choices button:hover,.emojis button:hover { background:#304659; color:var(--accent) }
+  .leave:hover,.composer p { background:#4c2532; color:#ffbcca }
+  [role=status] { background:#493717; color:#ffdf9a }
+}

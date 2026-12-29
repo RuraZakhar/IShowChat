@@ -6,7 +6,7 @@ namespace IShowChat.Hubs;
 
 public interface IChatClient
 {
-    Task ReceiveMessage(string userName, string message, string sentiment);
+    Task ReceiveMessage(string userName, string message, string sentiment, DateTime? timestamp = null);
     Task JoinedRoom(string room);
     Task UserTyping(string userName);
     Task UpdateUserList(IEnumerable<string> users);
@@ -38,7 +38,7 @@ public class ChatHub(ChatService chat, ConnectionRegistry connections) : Hub<ICh
         {
             var saved = await chat.SendAsync(userConnection, message);
             await Clients.Group(userConnection.Room)
-                .ReceiveMessage(saved.UserName, saved.Message, saved.Sentiment ?? "neutral");
+                .ReceiveMessage(saved.UserName, saved.Message, saved.Sentiment ?? "neutral", saved.Timestamp);
         }
     }
 

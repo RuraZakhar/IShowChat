@@ -8,7 +8,7 @@ export interface JoinRequest {
 // Server-to-client events from IChatClient.
 export interface ChatHandlers {
   receiveHistory: (history: HistoryItem[]) => void
-  receiveMessage: (user: string, message: string, sentiment: string) => void
+  receiveMessage: (user: string, message: string, sentiment: string, timestamp?: string | null) => void
   receiveReaction: (id: string, type: string, user: string) => void
   notifyMessageRead: (id: string) => void
   updateUserList: (users: string[]) => void
