@@ -49,7 +49,7 @@ app.UseCors();
 app.UseRateLimiter();
 
 // Liveness must stay independent of the serverless database.
-app.MapGet("/health/live", () => Results.NoContent());
+app.MapMethods("/health/live", [HttpMethods.Get, HttpMethods.Head], () => Results.NoContent());
 
 app.MapGet("/health/ready", async (HttpContext context) =>
 {
