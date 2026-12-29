@@ -1,12 +1,12 @@
 import { messageTime } from '../model/time'
-import { Check, CheckCheck, Ellipsis, Pencil, Pin, Reply } from 'lucide-react'
+import { Check, CheckCheck, Ellipsis, Pencil, Pin, Reply, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChatMessage, DraftTarget } from '../model/types'
 import type { Chat } from '../hooks/useChat'
 import { Avatar } from './Avatar'
 import { Attachment } from './Attachment'
 
-export type Actions = Pick<Chat, 'actor' | 'ticket' | 'markAsRead' | 'sendReaction' | 'pin'> & {
+export type Actions = Pick<Chat, 'actor' | 'ticket' | 'markAsRead' | 'sendReaction' | 'pin' | 'deleteMessage'> & {
   connected: boolean
   select: (target: DraftTarget) => void
 }
@@ -14,6 +14,7 @@ export type Actions = Pick<Chat, 'actor' | 'ticket' | 'markAsRead' | 'sendReacti
 export function MessageBubble({ message: m, actions }: { message: ChatMessage; actions: Actions }) {
   const { actor, ticket, connected, markAsRead, sendReaction, pin, select } = actions
   const [open, setOpen] = useState<{ top: number; left: number } | null>(null)
+  const confirmation = useRef<HTMLDialogElement>(null)
   const line = useRef<HTMLElement>(null)
   const time = messageTime(m.timestamp)
   const mine = !!actor && m.authorId === actor
@@ -51,7 +52,7 @@ export function MessageBubble({ message: m, actions }: { message: ChatMessage; a
       {!mine && <Avatar name={m.userName} />}
       <div className="bubble" data-tone={m.sentiment?.toLowerCase()}>
         {!mine && <strong>{m.userName}</strong>}
-        {m.replyToId && <blockquote><b>{m.quoteUser}</b>{m.quote}</blockquote>}
+        {m.replyToId && <blockquote>{m.quote == null ? <i>Message deleted</i> : <><b>{m.quoteUser}</b>{m.quote}</>}</blockquote>}
         {m.fileName && <Attachment item={m} ticket={ticket} />}
         {m.message}
         <span className="message-meta">
@@ -74,7 +75,7 @@ export function MessageBubble({ message: m, actions }: { message: ChatMessage; a
           onClick={e => {
             const { left, top } = e.currentTarget.getBoundingClientRect()
             setOpen(open ? null : { left: Math.max(8, Math.min(left - 92, window.innerWidth - 240)),
-              top: top + 225 < window.innerHeight ? top + 30 : Math.max(8, top - 200) })
+              top: top + 270 < window.innerHeight ? top + 30 : Math.max(8, top - 245) })
           }}><Ellipsis size={18} /></button>
         {open && <div className="actions" style={open} onMouseDown={e => e.preventDefault()} onClick={() => setOpen(null)}>
           <div>{['👍','❤️','😂','🔥','😮','😢'].map(type => <button key={type}
@@ -82,8 +83,17 @@ export function MessageBubble({ message: m, actions }: { message: ChatMessage; a
           <button onClick={() => select({ kind: 'reply', item: m })}><Reply />Reply</button>
           {mine && <button onClick={() => select({ kind: 'edit', item: m })}><Pencil />Edit</button>}
           <button onClick={() => pin(m.id, !m.isPinned)}><Pin />{m.isPinned ? 'Unpin' : 'Pin'}</button>
+          {mine && <button className="danger" onClick={() => confirmation.current?.showModal()}><Trash2 />Delete</button>}
         </div>}
       </div>
+      {mine && <dialog ref={confirmation} className="delete-confirm" aria-label="Delete message">
+        <h2>Delete this message?</h2>
+        <p>This will remove the message{m.fileName ? ' and its attachment' : ''} for everyone in this room. This cannot be undone.</p>
+        <form method="dialog">
+          <button>Cancel</button>
+          <button disabled={!connected} onClick={() => actions.deleteMessage(m.id)}>Delete for everyone</button>
+        </form>
+      </dialog>}
     </article>
   )
 }

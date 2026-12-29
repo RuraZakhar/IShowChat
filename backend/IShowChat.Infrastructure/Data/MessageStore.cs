@@ -15,6 +15,23 @@ internal sealed class MessageStore(AppDbContext db) : IMessageStore
         await db.SaveChangesAsync();
     }
 
+    public Task<bool> DeleteAsync(string room, int id, string authorId) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+            // The existing MessageFile FK cascades. Reactions and pin state live on the message.
+            var deleted = await Room(room).Where(m => m.Id == id && m.AuthorId == authorId)
+                .ExecuteDeleteAsync();
+            if (deleted == 0) return false;
+
+            await Room(room).Where(m => m.ReplyToId == id).ExecuteUpdateAsync(update => update
+                .SetProperty(m => m.Quote, (string?)null)
+                .SetProperty(m => m.QuoteUser, (string?)null)
+                .SetProperty(m => m.Revision, m => m.Revision + 1));
+            await tx.CommitAsync();
+            return true;
+        });
+
     public async Task<IReadOnlyList<ChatMessage>> GetHistoryAsync(string room, int limit) =>
         await Room(room).AsNoTracking()
             .OrderByDescending(m => m.Timestamp).ThenByDescending(m => m.Id).Take(limit)

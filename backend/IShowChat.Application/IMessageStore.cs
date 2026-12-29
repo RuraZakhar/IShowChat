@@ -4,6 +4,7 @@ namespace IShowChat.Application;
 
 public interface IMessageStore
 {
+    Task<bool> DeleteAsync(string room, int id, string authorId);
     Task AddAsync(ChatMessage message);
     Task<IReadOnlyList<ChatMessage>> GetHistoryAsync(string room, int limit);
     Task<IReadOnlyList<ChatMessage>> FindAsync(string room, string? query, int before);

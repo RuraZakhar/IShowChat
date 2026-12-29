@@ -84,6 +84,19 @@ public class ChatServiceTests
         Assert.That(reply.QuoteUser, Is.EqualTo(user.UserName));
     }
 
+    [Test]
+    public async Task OnlyTheOriginalGuestCanDeleteInTheOriginalRoom()
+    {
+        var service = new ChatService(new Store(), new Analyzer());
+        var owner = new UserConnection("Alex", "general", "a");
+        var item = await service.SendAsync(owner, "Hello");
+        Assert.That(await service.DeleteAsync(owner with { AuthorId = null }, item.Id), Is.False);
+        Assert.That(await service.DeleteAsync(owner with { AuthorId = "b" }, item.Id), Is.False);
+        Assert.That(await service.DeleteAsync(owner with { Room = "other" }, item.Id), Is.False);
+        Assert.That(await service.DeleteAsync(owner, item.Id), Is.True);
+        Assert.That(await service.DeleteAsync(owner, item.Id), Is.False);
+    }
+
     private sealed class Analyzer : ISentimentAnalyzer
     {
         public Task<string> AnalyzeAsync(string text) => text switch
@@ -97,6 +110,13 @@ public class ChatServiceTests
     {
         public ChatMessage? Saved { get; private set; }
         public (string Room, int Limit) Query { get; private set; }
+
+        public async Task<bool> DeleteAsync(string room, int id, string authorId)
+        {
+            if ((await GetAsync(room, id))?.AuthorId != authorId) return false;
+            Saved = null;
+            return true;
+        }
 
         public Task AddAsync(ChatMessage message)
         {

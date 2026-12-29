@@ -10,7 +10,7 @@ type Props = Omit<Chat, 'session'> & { themeToggle: ReactNode; notice: ReactNode
 
 export function ChatRoom({
   room, user, usersOnline, timeline, typingUser, themeToggle, notice, connected, onLeave,
-  sendMessage, sendTyping, sendReaction, markAsRead, pin, actor, ticket, find, error, dismiss,
+  sendMessage, sendTyping, sendReaction, deleteMessage, markAsRead, pin, actor, ticket, find, error, dismiss,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState<DraftTarget | null>(null)
@@ -25,9 +25,11 @@ export function ChatRoom({
   const term = query.trim()
   const searching = mode === 'search' && !!term
   const filtered = searching || mode === 'pins'
-  const messages = searching ? results.map(m => {
+  const messages = searching ? results.filter(m => !timeline.deleted.has(m.id)).map(m => {
     const current = timeline.items[m.id]
-    return current?.revision >= m.revision ? current : m
+    const result = current?.revision >= m.revision ? current : m
+    return result.replyToId && timeline.deleted.has(result.replyToId)
+      ? { ...result, quote: null, quoteUser: null } : result
   }) : mode === 'pins' ? pinned : timeline.order.map(id => timeline.items[id])
 
   useEffect(() => {
@@ -94,9 +96,9 @@ export function ChatRoom({
           <button className="icon ml-auto" onClick={() => { dismiss(); setFailed(false) }}><X /></button></div>}
         <MessageList key={mode} messages={messages} typingUser={typingUser} filtered={filtered}
           more={searching && more && !busy} loadMore={() => setBefore(results.at(-1)?.id ?? 0)}
-          actions={{ actor, ticket, connected, markAsRead, sendReaction, pin, select: item => { reset(); setTarget(item) } }} />
+          actions={{ actor, ticket, connected, markAsRead, sendReaction, deleteMessage, pin, select: item => { reset(); setTarget(item) } }} />
         <MessageComposer connected={connected} sendMessage={sendMessage} sendTyping={sendTyping}
-          target={target} cancel={() => setTarget(null)} finish={() => { reset(); setTarget(null) }} />
+          target={target && !timeline.deleted.has(target.item.id) ? target : null} cancel={() => setTarget(null)} finish={() => { reset(); setTarget(null) }} />
       </section>
     </main>
   )

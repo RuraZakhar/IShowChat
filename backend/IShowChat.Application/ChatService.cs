@@ -35,6 +35,11 @@ public sealed class ChatService(IMessageStore messages, ISentimentAnalyzer analy
         return message;
     }
 
+    public Task<bool> DeleteAsync(UserConnection user, int id) =>
+        id > 0 && !string.IsNullOrEmpty(user.AuthorId)
+            ? messages.DeleteAsync(user.Room, id, user.AuthorId)
+            : Task.FromResult(false);
+
     public async Task<ChatMessage?> EditAsync(UserConnection user, int id, string text)
     {
         text = text.Trim();

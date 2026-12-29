@@ -17,8 +17,8 @@ export interface ChatMessage {
   isPinned: boolean
   revision: number
   replyToId?: number
-  quote?: string
-  quoteUser?: string
+  quote?: string | null
+  quoteUser?: string | null
   fileName?: string
   fileSize?: number
   imageType?: string
@@ -29,6 +29,7 @@ export type MessageAction =
   | { type: 'history'; history: ChatMessage[] }
   | { type: 'received' | 'changed'; item: ChatMessage }
   | { type: 'cache'; items: ChatMessage[] }
+  | { type: 'deleted'; id: number }
   | { type: 'clear' }
 
 export type ConnectionStatus = '' | 'connecting' | 'joining' | 'ready' | 'retrying' | 'failed'

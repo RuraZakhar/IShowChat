@@ -11,6 +11,7 @@ public record JoinRequest(string UserName, string Room, string? GuestKey);
 public interface IChatClient
 {
     Task ReceiveMessage(string userName, string message, string sentiment, DateTime? timestamp = null, ChatMessage? item = null);
+    Task MessageDeleted(int id);
     Task MessageChanged(ChatMessage item);
     Task SessionReady(string authorId, string ticket);
     Task JoinedRoom(string room);
@@ -59,6 +60,14 @@ public class ChatHub(ChatService chat, ConnectionRegistry connections) : Hub<ICh
     {
         var m = await task ?? throw new HubException("Message unavailable or action not allowed");
         await Clients.Group(m.Room).MessageChanged(m);
+    }
+
+    public async Task DeleteMessage(int id)
+    {
+        var user = Member;
+        if (!await chat.DeleteAsync(user, id))
+            throw new HubException("Message unavailable or action not allowed");
+        await Clients.Group(user.Room).MessageDeleted(id);
     }
 
     public Task EditMessage(int id, string text) => Publish(chat.EditAsync(Member, id, text));

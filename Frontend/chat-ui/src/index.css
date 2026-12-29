@@ -187,3 +187,18 @@ svg { flex:none }
   .room-bar { padding:4px 8px }
   .bubble { max-width:calc(100% - 78px) }
 }
+
+.actions .danger { color:#d12f40 }
+[data-theme=dark] .actions .danger { color:#ff8991 }
+.delete-confirm {
+  margin:auto; max-width:min(370px,92vw); padding:24px; border-radius:20px;
+  color:inherit; background:var(--panel,white); box-shadow:0 20px 64px #0004;
+}
+.delete-confirm::backdrop { background:#08152280 }
+.delete-confirm h2 { font-size:19px; font-weight:650 }
+.delete-confirm p { margin:10px 0 22px; font-size:15px; color:var(--muted) }
+.delete-confirm form { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap }
+.delete-confirm button { border-radius:10px; padding:10px 13px; font-size:14px; font-weight:600 }
+.delete-confirm button:hover { background:#7191b121 }
+.delete-confirm button:last-child { color:white; background:#c52d3d }
+.delete-confirm button:last-child:hover { background:#a21c2e }

@@ -43,6 +43,7 @@ export function useChat() {
           revision: 0, reactions: [], isRead: false, isPinned: false, edited: false,
         } })
       },
+      messageDeleted: id => dispatch({ type: 'deleted', id }),
       messageChanged: item => dispatch({ type: 'changed', item }),
       updateUserList: setUsersOnline,
       userTyping(name) {
@@ -112,6 +113,7 @@ export function useChat() {
     dismiss: () => setError(''),
     sendMessage, find, markAsRead,
     sendTyping: () => invoke('SendTypingNotification', identity.room, identity.user),
+    deleteMessage: (id: number) => check(invoke('DeleteMessage', id)),
     sendReaction: (id: number, type: string) => check(invoke('SendReaction', identity.room, String(id), type)),
     pin: (id: number, pinned: boolean) => check(invoke('PinMessage', id, pinned)),
   }

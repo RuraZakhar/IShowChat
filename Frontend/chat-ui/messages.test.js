@@ -24,3 +24,18 @@ test('searching for older messages does not insert them in the live timeline', (
   assert.deepEqual(state.order, [])
   assert.equal(state.items[14], item)
 })
+
+test('deletion clears the pinned item and quote, even when stale events arrive', () => {
+  const original = { ...item, isPinned: true, fileName: 'private.txt' }
+  const reply = { ...item, id: 15, replyToId: 14, quote: 'private.txt', quoteUser: 'Alex', message: 'Reply' }
+  const history = { type: 'history', history: [original, reply] }
+  const loaded = messagesReducer(emptyTimeline, history)
+  const deleted = messagesReducer(loaded, { type: 'deleted', id: 14 })
+  const delayed = messagesReducer(messagesReducer(deleted, history), { type: 'received', item: original })
+  assert.deepEqual(delayed.order, [15])
+  assert.equal(delayed.items[14], undefined)
+  assert.equal(delayed.items[15].quote, null)
+  assert.equal(delayed.items[15].quoteUser, null)
+  assert.equal(delayed.items[15].message, 'Reply')
+  assert.equal(loaded.items[15].quote, 'private.txt')
+})
