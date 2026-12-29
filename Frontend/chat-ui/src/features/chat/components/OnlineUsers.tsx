@@ -1,17 +1,32 @@
+import { useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { Avatar } from './Avatar'
 
-type Props = { usersOnline: string[] }
+type Props = { usersOnline: string[]; currentUser: string; onClose: () => void; connected: boolean }
 
-export function OnlineUsers({ usersOnline }: Props) {
+export function OnlineUsers({ usersOnline, currentUser, onClose, connected }: Props) {
+  const [query, setQuery] = useState('')
+  const members = usersOnline.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()))
   return (
-    <div className="w-1/4 bg-gray-800 text-white p-4 hidden md:flex flex-col">
-      <h3 className="font-bold mb-4 border-b border-gray-700 pb-2">Online ({usersOnline.length})</h3>
-      <ul className="space-y-2 overflow-y-auto">
-        {usersOnline.map((u, i) => (
-          <li key={i} className="flex items-center gap-2 text-sm">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span> {u}
+    <aside className="people">
+      <header><img src="/favicon.svg" width="36" alt="" />IShowChat
+        <button className="icon mobile" aria-label="Close members" onClick={onClose}><X /></button>
+      </header>
+      <label className="filter"><Search /><input type="search" aria-label="Search members" placeholder="Search members"
+        value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <h2>Members <span>{usersOnline.length}</span></h2>
+      <ul>
+        {members.map((name, i) => (
+          <li key={i}>
+            <Avatar name={name} />
+            <div><strong>{name}{name === currentUser && <small> (you)</small>}</strong>
+              <span>{connected ? 'online' : 'last seen in room'}</span>
+            </div>
           </li>
         ))}
+        {!members.length && query && <li>No members found</li>}
       </ul>
-    </div>
+      <footer><Avatar name={currentUser} /><div><strong>{currentUser}</strong><span>{connected ? 'Connected' : 'Disconnected'}</span></div></footer>
+    </aside>
   )
 }

@@ -13,7 +13,7 @@ export function MessageList({ messages, typingUser, currentUser, connected, mark
   }, [messages, typingUser]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-6 bg-gray-50">
+    <div className="messages">
       {messages.map(message => (
         <MessageBubble
           key={message.id}
@@ -25,7 +25,7 @@ export function MessageList({ messages, typingUser, currentUser, connected, mark
         />
       ))}
       {typingUser && (
-        <div className="text-xs text-gray-400 italic animate-pulse">
+        <div className="system animate-pulse">
           {typingUser} is typing...
         </div>
       )}

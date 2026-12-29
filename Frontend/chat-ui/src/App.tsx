@@ -1,3 +1,4 @@
+import { Wallpaper } from './Wallpaper'
 import { Lobby } from './features/lobby/Lobby'
 import { ChatRoom } from './features/chat/components/ChatRoom'
 import { ConnectionNotice } from './features/chat/components/ConnectionNotice'
@@ -8,7 +9,7 @@ export default function App() {
   const notice = <ConnectionNotice session={session} />
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <div className="app"><Wallpaper />
       {session.inRoom ? (
         <ChatRoom {...chat} notice={notice} connected={session.status === 'ready'} onLeave={session.leave} />
       ) : (
