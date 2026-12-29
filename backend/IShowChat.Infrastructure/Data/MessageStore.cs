@@ -6,8 +6,9 @@ namespace IShowChat.Data;
 
 internal sealed class MessageStore(AppDbContext db) : IMessageStore
 {
-    private IQueryable<ChatMessage> Room(string room) => db.ChatMessages
-        .Where(m => EF.Functions.Collate(m.Room, "Latin1_General_100_BIN2") == room);
+    private IQueryable<ChatMessage> Room(string room) => db.Database.IsSqlServer()
+        ? db.ChatMessages.Where(m => EF.Functions.Collate(m.Room, "Latin1_General_100_BIN2") == room)
+        : db.ChatMessages.Where(m => m.Room == room);
 
     public async Task AddAsync(ChatMessage message)
     {
@@ -41,8 +42,16 @@ internal sealed class MessageStore(AppDbContext db) : IMessageStore
     {
         var rows = Room(room).AsNoTracking();
         if (before > 0) rows = rows.Where(m => m.Id < before);
-        rows = query == null ? rows.Where(m => m.IsPinned) :
-            rows.Where(m => m.Message.Contains(query) || m.UserName.Contains(query) ||
+        if (query == null) rows = rows.Where(m => m.IsPinned);
+        else if (db.Database.IsNpgsql())
+        {
+            // Match literal text, including SQL pattern characters, regardless of case.
+            var pattern = "%" + query.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%";
+            rows = rows.Where(m => EF.Functions.ILike(m.Message, pattern, "!") ||
+                EF.Functions.ILike(m.UserName, pattern, "!") ||
+                (m.FileName != null && EF.Functions.ILike(m.FileName, pattern, "!")));
+        }
+        else rows = rows.Where(m => m.Message.Contains(query) || m.UserName.Contains(query) ||
                 (m.FileName != null && m.FileName.Contains(query)));
         return await rows.OrderByDescending(m => m.Id).Take(50).ToListAsync();
     }
